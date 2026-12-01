@@ -1,0 +1,87 @@
+stages:
+  - validate
+  - build
+  - package
+
+variables:
+  npm_config_cache: "$CI_PROJECT_DIR/.npm"
+
+cache:
+  key: "$CI_COMMIT_REF_SLUG"
+  paths:
+    - .npm/
+    - backend/node_modules/
+    - front/node_modules/
+
+# ---------------- BACKEND (Node + Express + SQLite) ----------------
+
+backend:validate:
+  stage: validate
+  image: node:22-alpine
+  script:
+    - apk add --no-cache python3 make g++
+    - cd backend
+    - npm ci
+    - node --check src/server.js
+    - node --check src/config/db.js
+    - node --check src/db/seed.js
+    - node --check src/middlewares/auth.js
+    - node --check src/routes/auth.routes.js
+    - node --check src/routes/noticias.routes.js
+  rules:
+    - changes:
+        - backend/**/*
+        - .gitlab-ci.yml
+      when: always
+
+backend:smoke-seed:
+  stage: validate
+  image: node:22-alpine
+  needs: ["backend:validate"]
+  variables:
+    SQLITE_PATH: "./data/ci-test.sqlite"
+    JWT_SECRET: "ci_test_secret_key"
+  script:
+    - apk add --no-cache python3 make g++
+    - cd backend
+    - npm ci
+    - npm run seed
+    - rm -rf ./data
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "main" || $CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes:
+        - backend/**/*
+        - .gitlab-ci.yml
+
+# ---------------- FRONTEND (Vue 3.5 + Vite) ----------------
+
+front:build:
+  stage: build
+  image: node:20-alpine
+  variables:
+    VITE_API_URL: "http://localhost:3000/api"
+    VITE_USE_MOCK: "false"
+  script:
+    - cd front
+    - npm ci
+    - npm run build
+  artifacts:
+    paths:
+      - front/dist/
+    expire_in: 1 week
+  rules:
+    - changes:
+        - front/**/*
+        - .gitlab-ci.yml
+      when: always
+
+# ---------------- RELEASE / MAIN ----------------
+
+release:summary:
+  stage: package
+  image: alpine:3.20
+  needs: ["backend:smoke-seed", "front:build"]
+  script:
+    - echo "Build e validação concluídos para a branch $CI_COMMIT_REF_NAME"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
