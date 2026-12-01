@@ -1,89 +1,34 @@
-const express = require('express');
-const cors = require('cors');
-const multer = require('multer');
-const path = require('path');
-const { PrismaClient } = require('@prisma/client');
+import express from 'express'
+import cors from 'cors'
+import 'dotenv/config'
+import { inicializarDb } from './config/db.js'
+import noticiasRoutes from './routes/noticias.routes.js'
+import authRoutes from './routes/auth.routes.js'
 
-const app = express();
-const prisma = new PrismaClient();
+const app = express()
+const port = process.env.PORT || 3000
 
-// Middlewares
-app.use(cors());
-app.use(express.json());
+app.use(cors({
+  origin: process.env.CORS_ORIGIN || 'http://localhost:5173'
+}))
+app.use(express.json())
 
-app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
+app.get('/api/health', (_req, res) => {
+  res.json({ status: 'ok', database: 'sqlite' })
+})
 
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, 'uploads/');
-  },
-  filename: (req, file, cb) => {
-    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-    const ext = path.extname(file.originalname);
-    cb(null, file.fieldname + '-' + uniqueSuffix + ext);
-  }
-});
+app.use('/api/auth', authRoutes)
+app.use('/api/noticias', noticiasRoutes)
 
-const upload = multer({ storage: storage });
+app.use((err, _req, res, _next) => {
+  console.error(err)
+  res.status(err.status || 500).json({
+    message: err.message || 'Erro interno do servidor'
+  })
+})
 
-app.post('/users', async (req, res) => {
-  try {
-    const { name, email } = req.body;
-    const user = await prisma.user.create({
-      data: { name, email }
-    });
-    return res.status(201).json(user);
-  } catch (error) {
-    return res.status(400).json({ error: 'Erro ao criar usuário ou e-mail já existente.' });
-  }
-});
+inicializarDb()
 
-app.post('/posts', upload.array('images', 5), async (req, res) => {
-  try {
-    const { title, content, authorId } = req.body;
-
-    const imageRecords = req.files ? req.files.map((file) => ({
-      url: `/uploads/${file.filename}`
-    })) : [];
-
-    const newPost = await prisma.post.create({
-      data: {
-        title,
-        content,
-        authorId,
-        images: {
-          create: imageRecords
-        }
-      },
-      include: {
-        images: true,
-        author: true
-      }
-    });
-
-    return res.status(201).json(newPost);
-  } catch (error) {
-    console.error(error);
-    return res.status(400).json({ error: 'Erro ao criar post com imagens.' });
-  }
-});
-
-app.get('/posts', async (req, res) => {
-  try {
-    const posts = await prisma.post.findMany({
-      include: {
-        author: { select: { id: true, name: true, email: true } },
-        images: true
-      },
-      orderBy: { createdAt: 'desc' }
-    });
-    return res.json(posts);
-  } catch (error) {
-    return res.status(500).json({ error: 'Erro ao buscar posts.' });
-  }
-});
-
-const PORT = 3000;
-app.listen(PORT, () => {
-  console.log(`🚀 Servidor rodando em http://localhost:${PORT}`);
-});
+app.listen(port, () => {
+  console.log(`API RECICLO rodando em http://localhost:${port}`)
+})
