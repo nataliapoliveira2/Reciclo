@@ -1,18 +1,10 @@
 # Dependências e compilação
 node_modules/
-dist/
 package-lock.json
 
-# Pastas de ferramentas e agentes AI geradas pelo Prisma
-.agents/
-.claude/
-.cursor/
-.devin/
-*.config.ts
-
 # Arquivos de banco de dados locais
-/prisma/*.db
-/prisma/*.db-journal
+data/
+*.sqlite*
 
 # Uploads locais de teste
 /uploads/*
