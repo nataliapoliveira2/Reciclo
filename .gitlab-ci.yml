@@ -19,6 +19,7 @@ backend:validate:
   stage: validate
   image: node:22-alpine
   script:
+    - apk add --no-cache python3 make g++
     - cd backend
     - npm ci
     - node --check src/server.js
@@ -41,6 +42,7 @@ backend:smoke-seed:
     SQLITE_PATH: "./data/ci-test.sqlite"
     JWT_SECRET: "ci_test_secret_key"
   script:
+    - apk add --no-cache python3 make g++
     - cd backend
     - npm ci
     - npm run seed
