@@ -17,7 +17,7 @@ cache:
 
 backend:validate:
   stage: validate
-  image: node:20-alpine
+  image: node:22-alpine
   script:
     - cd backend
     - npm ci
@@ -35,7 +35,7 @@ backend:validate:
 
 backend:smoke-seed:
   stage: validate
-  image: node:20-alpine
+  image: node:22-alpine
   needs: ["backend:validate"]
   variables:
     SQLITE_PATH: "./data/ci-test.sqlite"
