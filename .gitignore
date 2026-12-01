@@ -1,0 +1,23 @@
+# Dependências e builds
+node_modules/
+dist/
+build/
+.vite/
+
+# Variáveis de ambiente (mantenha apenas .env.example)
+.env
+.env.local
+.env.*.local
+
+# Banco SQLite local e dados gerados
+backend/data/
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+
+# Logs e sistema operacional
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

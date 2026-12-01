@@ -1,7 +1,13 @@
 <template>
-  <div class="page-wrapper">
+  <div class="page-wrapper app-ra-view">
     <div class="mobile-frame">
       <main class="app-background">
+        <div class="top-voltar-bar">
+          <RouterLink :to="{ name: 'portal' }" class="btn-voltar-portal">
+            ← Voltar ao Portal
+          </RouterLink>
+        </div>
+
         <header class="app-header">
           <h1>Reciclo</h1>
           <h3>Realidade Aumentada</h3>
@@ -389,6 +395,34 @@ h3 {
   color: #257280;
   font-size: 16px;
   font-weight: 700;
+}
+
+.top-voltar-bar {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 12px;
+}
+
+.btn-voltar-portal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.btn-voltar-portal:hover {
+  background: rgba(255, 255, 255, 0.28);
+  transform: translateY(-1px);
 }
 
 .disponibilidade-texto {
