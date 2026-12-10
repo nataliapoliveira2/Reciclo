@@ -14,6 +14,7 @@ O Reciclo é um projeto de educação ambiental voltado à conscientização sob
 - **Node.js** (versão 20 LTS ou superior recomendada)
 - **npm** (instalado junto com o Node.js)
 - **Git** com acesso configurado ao repositório no GitLab
+- **Docker e Docker Compose**
 
 ## Como Rodar o Projeto Localmente
 
@@ -24,35 +25,19 @@ git clone https://gitlab.com/reciclo/reciclo.git
 cd reciclo
 ```
 
-### 2. Configurar e iniciar o Back-end (`backend/`)
+### 2. Construa e inicie os containers em segundo plano:
 
 ```bash
-cd backend
-npm install
-cp .env.example .env
+docker compose up -d --build
 ```
 
-Abra `backend/.env` e ajuste `JWT_SECRET` e as credenciais iniciais do admin, se desejar. Em seguida, popule o banco SQLite e suba a API:
+### 3. Popule o banco de dados SQLite (para primeira execução do projeto):
 
 ```bash
-npm run seed
-npm run dev
+docker compose exec backend npm run seed
 ```
 
-A API ficará disponível em `http://localhost:3000` (`GET /api/health` para verificação rápida).
-
-### 3. Configurar e iniciar o Front-end (`front/`)
-
-Em um **novo terminal**, acesse a pasta `front/`:
-
-```bash
-cd front
-npm install
-cp .env.example .env
-npm run dev
-```
-
-Acesse a aplicação no navegador no endereço exibido pelo Vite (padrão: `http://localhost:5173`).
+Acesse a aplicação no navegador no endereço padronizado (padrão: `http://localhost:8080`).
 
 ### Credenciais Padrão do Seed (Desenvolvimento)
 
