@@ -1,0 +1,22 @@
+FROM node:22-alpine
+
+WORKDIR /app
+
+# Necessário para compilar módulos nativos
+RUN apk add --no-cache python3 make g++
+
+COPY package*.json ./
+RUN npm ci --omit=dev
+
+COPY src ./src
+
+# Diretório para o arquivo SQLite
+RUN mkdir -p /app/data
+
+ENV NODE_ENV=production
+ENV PORT=3000
+ENV SQLITE_PATH=/app/data/reciclo.sqlite
+
+EXPOSE 3000
+
+CMD ["node", "src/server.js"]

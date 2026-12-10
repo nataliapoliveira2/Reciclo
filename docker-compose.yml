@@ -1,0 +1,42 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: reciclo-backend
+    restart: unless-stopped
+    environment:
+      PORT: 3000
+      SQLITE_PATH: /app/data/reciclo.sqlite
+      JWT_SECRET: ${JWT_SECRET:-troque_essa_chave_em_producao}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-8h}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080,http://localhost:5173}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@reciclo.ifb.edu.br}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-Reciclo@2026}
+    ports:
+      - "3000:3000"
+    volumes:
+      - reciclo_sqlite_data:/app/data
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://localhost:3000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))\""]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  front:
+    build:
+      context: ./front
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-/api}
+        VITE_USE_MOCK: ${VITE_USE_MOCK:-false}
+    container_name: reciclo-front
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+
+volumes:
+  reciclo_sqlite_data:
