@@ -8,6 +8,7 @@ O Reciclo é um projeto de educação ambiental voltado à conscientização sob
 
 - **`front/`**: Aplicação SPA em Vue 3.5 (`<script setup>`), Composition API, Vue Router, composables (`useNoticias`, `useAuth`), camada de serviços HTTP (`httpClient`, `noticiasService`, `authService`) e views (`PortalNoticiasView`, `ApresentacaoAppView`).
 - **`backend/`**: API REST em Node.js + Express com persistência em SQLite (`better-sqlite3`), autenticação administrativa via JWT (`jsonwebtoken` + `bcrypt`), middleware de autorização (`autenticarAdmin`) e script de seed idempotente (`src/db/seed.js`).
+- É uma arquitetura desaclopada e containerizada com **Docker** e orquestrada com **Docker Compose**.
 
 ## Pré-requisitos
 
